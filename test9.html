@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Principal Leadership Assessment — by 10Points</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E8F4F1; 
+  --card:#ffffff;
+  --muted:#5b6b77;
+  --ink:#263238;
+  --teal:#5BA199;
+  --coral:#F6A6A0;
+  --lav:#dfe7ff;
+  --glass: rgba(255,255,255,0.9);
+}
+body{margin:0;background:var(--bg);font-family:'Poppins',sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.wrap{width:980px;max-width:96%;}
+.card{background:linear-gradient(180deg,var(--card),var(--glass));border-radius:16px;padding:28px;box-shadow:0 14px 30px rgba(30,60,80,0.06);position:relative}
+.watermark{position:absolute;right:18px;top:18px;opacity:0.12;font-weight:700;color:var(--ink);font-size:16px;pointer-events:none}
+.header{display:flex;gap:16px;align-items:start}
+.title{margin:0}
+.lead{margin:6px 0 0;color:var(--muted)}
+.intro{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px}
+.btn{background:var(--teal);color:#fff;padding:10px 16px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;border:1px solid rgba(38,50,56,0.06);color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.stages{margin-top:14px}
+.question-stage{display:none}
+.question-stage.active{display:block;animation:fadeIn .32s ease}
+.qnum{display:inline-block;background:rgba(91,107,119,0.08);padding:6px 10px;border-radius:999px;color:var(--muted);font-weight:700}
+.qtext{margin-top:12px;font-size:18px}
+.options{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.opt{background:#fff;border-radius:10px;padding:12px;border:1px solid rgba(38,50,56,0.05);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.opt:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(20,40,60,0.06)}
+.opt input{margin-right:10px}
+.nav{display:flex;align-items:center;gap:12px;margin-top:18px}
+.progress{height:10px;background:linear-gradient(90deg,#f0f3f7,#fafcff);border-radius:999px;overflow:hidden;flex:1}
+.progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--lav),#cfe8ff);width:0%}
+.result-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+.result-card{padding:12px;border-radius:10px;color:var(--ink);animation:fadeIn .4s ease}
+.result-title{font-weight:700}
+.quote{font-style:italic;color:var(--muted);margin-top:8px}
+.summary{margin-bottom:12px;color:var(--muted)}
+footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width:720px){.card{padding:18px}.qtext{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="mainCard">
+    <div class="watermark">10Points</div>
+
+    <!-- INTRO -->
+    <div id="introStage" class="intro">
+      <h1 class="title">Principal Leadership Assessment</h1>
+      <div class="lead">15 scenario-based questions to reflect on how you lead — with staff, families, and the wider community.</div>
+      <p class="small">Welcome — this assessment is designed to help you reflect gently on your leadership approach. Estimated time: <strong>4–6 minutes</strong>.</p>
+      <div style="display:flex;gap:10px">
+        <button class="btn" id="startBtn">Let's Get Started</button>
+      </div>
+      <footer>Powered by 10Points</footer>
+    </div>
+
+    <!-- QUIZ -->
+    <form id="quizForm" style="display:none">
+      <div id="stagesContainer"></div>
+      <div class="nav">
+        <div class="progress"><span id="progBar"></span></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="btn ghost" id="prevBtn" style="display:none">Back</button>
+          <button type="button" class="btn" id="nextBtn">Next</button>
+        </div>
+      </div>
+      <footer>Powered by 10Points</footer>
+    </form>
+
+    <!-- RESULTS -->
+    <div id="results" style="display:none">
+      <h2>A Moment of Reflection on Your Leadership</h2>
+      <p class="summary">
+        Leadership is more than decision-making or direction — it’s the quiet strength to inspire, listen, and adapt. Each choice, conversation, and challenge shapes not only how others see you but how you grow within yourself. Your results highlight a leadership essence that reflects your approach to trust, vision, and responsibility. What matters most is awareness: the ability to pause, reflect, and consciously choose how you lead next.
+      </p>
+      <h3>Your Leadership Style Insights</h3>
+      <div class="result-grid" id="resultGrid"></div>
+      <p class="small" style="margin-top:10px;font-style:italic;">Leadership is not about being followed — it’s about awakening the best in others and walking beside them as they find their own path.</p>
+      <div style="display:flex;gap:10px;margin-top:12px;justify-content:center">
+        <button class="btn" id="retake">Retake Assessment</button>
+      </div>
+      <footer>Powered by 10Points</footer>
+    </div>
+  </div>
+</div>
+
+<script>
+// Leadership styles with pastel colors and growth focus
+const STYLE_META = {
+  'Visionary':{title:'Visionary',color:'#E6E0FF',desc:'Sees possibilities, inspires purpose, acts with conviction.',quote:'Balance vision with patience — every idea needs gentle nurturing.',growth:'Balance vision with patience — remember every idea needs time, people, and gentle nurturing.'},
+  'Servant':{title:'Servant',color:'#E0FFE6',desc:'Leads with empathy, prioritizes others, fosters psychological safety.',quote:'Self-care strengthens your ability to care for others.',growth:'Don’t forget to refill your own cup — self-care sustains your ability to lead others.'},
+  'Transformational':{title:'Transformational',color:'#FFF8E0',desc:'Motivates others, encourages change, creates energy.',quote:'Transformation also means rest.',growth:'Remember transformation also means rest — consistency builds the foundation for lasting change.'},
+  'Collaborative':{title:'Collaborative',color:'#FFE6E0',desc:'Builds bridges, encourages dialogue, nurtures trust.',quote:'Trust intuition when consensus is slow.',growth:'Trust your intuition — not every decision needs full consensus to be compassionate.'},
+  'Authoritative':{title:'Authoritative',color:'#FFF2E0',desc:'Decisive, provides structure, gains respect.',quote:'Invite collaboration even when certain.',growth:'Invite collaboration — shared ownership often brings stronger unity.'},
+  'Managerial':{title:'Managerial',color:'#E0F0FF',desc:'Organizes operations, ensures accountability, provides clarity.',quote:'Structure brings order; empathy gives it meaning.',growth:'Combine systems with empathy to create meaningful outcomes.'},
+  'Autocratic':{title:'Autocratic',color:'#FFE0E6',desc:'Quick decisions, strong in crises.',quote:'Use decisiveness sparingly.',growth:'Use decisiveness sparingly; invite voices where possible.'},
+  'Laissez-faire':{title:'Laissez-faire',color:'#F0FFE0',desc:'Grants autonomy, trusts skilled teams.',quote:'Freedom thrives with clear expectations.',growth:'Freedom works best with clear shared expectations.'},
+  'Strategic':{title:'Strategic',color:'#E0F8FF',desc:'Builds partnerships, long-term systems.',quote:'Share your long-term view.',growth:'Share your long-term vision so others can walk with you.'},
+  'Restorative':{title:'Restorative',color:'#FFF0F8',desc:'Repairs relationships, rebuilds trust.',quote:'Repair strengthens community.',growth:'Repair with care, but also move forward with strength.'}
+};
+
+// 15 scenario-based questions
+const QUESTIONS_MASTER = [
+  {q:"A long-serving teacher’s classroom outcomes have declined and they resist observations. You would:",k:['Schedule a private meeting to offer support and mentoring','Increase supervision and formal observations to ensure accountability','Allow them autonomy, hoping they improve on their own','Address the issue publicly in a staff meeting']},
+  {q:"Two department heads are in a heated conflict affecting students’ schedules. You would:",k:['Mediate a private discussion to find common ground','Make a decision yourself to resolve the scheduling conflict','Let them work it out while you monitor from afar','Invite a team-wide discussion to collaboratively decide on solutions']},
+  {q:"A district mandates a new curriculum and many teachers are anxious. You would:",k:['Organize workshops and provide resources to help teachers adapt','Strictly enforce the new curriculum without exceptions','Encourage teachers to pilot creative approaches within the guidelines','Delegate adaptation responsibilities to department heads']},
+  {q:"Forced budget cuts mean possible staff reductions. Your approach is:",k:['Explore creative solutions to minimize layoffs','Make quick decisions on staff reductions to maintain efficiency','Consult with staff and stakeholders before final decisions','Focus only on operational priorities and communicate decisions clearly']},
+  {q:"A teacher has an innovative program idea but needs time and seed funding. You:",k:['Support and provide resources for the program to develop','Require detailed proposals and strict timelines before approval','Let them run it independently with minimal interference','Suggest team collaboration to refine and implement the idea']},
+  {q:"A parent reports a teacher used a discipline method that may be inappropriate. You:",k:['Investigate privately and discuss with the teacher for corrective action','Take immediate action according to policy, possibly reprimanding the teacher','Mediate a conversation between parent and teacher to restore trust','Review the situation and set clear guidelines for future discipline']},
+  {q:"School morale drops after disappointing results. You would:",k:['Organize motivational sessions and recognize staff contributions','Focus on operational fixes to improve results','Offer one-on-one support to staff feeling demotivated','Encourage staff collaboration to find solutions together']},
+  {q:"A parent posts a viral complaint about school safety. You would:",k:['Respond publicly with clear communication and reassurance','Take internal action to address the safety concern immediately','Meet privately with the parent to understand their perspective','Review policies and communicate proactively to the community']},
+  {q:"A parent requests an exception beyond policy for their child. You:",k:['Evaluate the request and provide support within policy limits','Strictly adhere to policy with no exceptions','Facilitate a discussion between parent and staff for compromise','Delegate decision to a committee or senior staff']},
+  {q:"At a local school convention, you are asked about your vision for inclusive education. You:",k:['Share your personal vision and initiatives','Highlight district policies and structured approaches','Emphasize collaborative efforts with staff and community','Discuss innovative, creative strategies your team is exploring']},
+  {q:"The community requests after-school activities, but funding is limited. You:",k:['Prioritize activities based on greatest impact and need','Invite community partnerships to fund initiatives','Let staff design and run activities independently','Encourage students and parents to collaborate in planning']},
+  {q:"Teachers disagree on grading standards mid-year. You:",k:['Set clear guidelines and enforce uniformity','Facilitate a discussion to reach consensus','Allow some flexibility for teacher discretion','Provide structured training to align grading practices']},
+  {q:"A social media rumor challenges the school’s reputation. You:",k:['Respond publicly with facts and transparent communication','Take immediate internal action to correct the situation','Meet stakeholders privately to address concerns','Implement long-term strategies to strengthen school reputation']},
+  {q:"Staff requests more autonomy over curriculum pacing. You:",k:['Grant autonomy while setting clear expectations','Work collaboratively to define boundaries and goals','Maintain centralized control to ensure consistency','Provide guidance but allow experimentation within limits']},
+  {q:"A veteran teacher refuses professional development. You:",k:['Discuss benefits and provide support to encourage participation','Enforce participation as mandatory','Respect their choice but monitor outcomes','Collaborate to find alternative development opportunities']}
+];
+
+let currentStage = 0;
+let userAnswers = [];
+
+function shuffle(a){return a.sort(()=>Math.random()-0.5);}
+
+const startBtn = document.getElementById('startBtn');
+const quizForm = document.getElementById('quizForm');
+const introStage = document.getElementById('introStage');
+const stagesContainer = document.getElementById('stagesContainer');
+const nextBtn = document.getElementById('nextBtn');
+const prevBtn = document.getElementById('prevBtn');
+const progBar = document.getElementById('progBar');
+const resultsDiv = document.getElementById('results');
+const resultGrid = document.getElementById('resultGrid');
+const retakeBtn = document.getElementById('retake');
+
+startBtn.onclick = ()=>{
+  introStage.style.display='none';
+  quizForm.style.display='block';
+  loadStages();
+}
+
+function loadStages(){
+  let shuffled = QUESTIONS_MASTER;
+  stagesContainer.innerHTML='';
+  shuffled.forEach((q,i)=>{
+    let stage = document.createElement('div');
+    stage.classList.add('question-stage');
+    if(i===0) stage.classList.add('active');
+    stage.innerHTML=`
+      <span class="qnum">Q${i+1}</span>
+      <div class="qtext">${q.q}</div>
+      <div class="options">
+        ${q.k.map(opt=>`<label class="opt"><input type="radio" name="q${i}" value="${opt}"> ${opt} </label>`).join('')}
+      </div>
+    `;
+    stagesContainer.appendChild(stage);
+  });
+  updateNav();
+}
+
+function updateNav(){
+  prevBtn.style.display = currentStage>0?'inline-block':'none';
+  nextBtn.textContent = currentStage<QUESTIONS_MASTER.length-1?'Next':'See Results';
+  progBar.style.width = ((currentStage+1)/QUESTIONS_MASTER.length*100)+'%';
+}
+
+nextBtn.onclick = ()=>{
+  let selected = document.querySelector(`input[name=q${currentStage}]:checked`);
+  if(!selected){alert('Please select an option');return;}
+  userAnswers[currentStage]=selected.value;
+  let stages = document.querySelectorAll('.question-stage');
+  stages[currentStage].classList.remove('active');
+  currentStage++;
+  if(currentStage>=stages.length){showResults();return;}
+  stages[currentStage].classList.add('active');
+  updateNav();
+}
+
+prevBtn.onclick = ()=>{
+  let stages = document.querySelectorAll('.question-stage');
+  stages[currentStage].classList.remove('active');
+  currentStage--;
+  stages[currentStage].classList.add('active');
+  updateNav();
+}
+
+function showResults(){
+  quizForm.style.display='none';
+  resultsDiv.style.display='block';
+
+  // Count leadership styles (map options to styles roughly)
+  let styleCounts = {};
+  userAnswers.forEach(ans=>{
+    if(ans.includes('support')||ans.includes('mediate')||ans.includes('collaborative')||ans.includes('empathy')) styleCounts['Servant']=(styleCounts['Servant']||0)+1;
+    else if(ans.includes('innovative')||ans.includes('vision')) styleCounts['Visionary']=(styleCounts['Visionary']||0)+1;
+    else if(ans.includes('motivation')||ans.includes('encourage')||ans.includes('pilot')) styleCounts['Transformational']=(styleCounts['Transformational']||0)+1;
+    else if(ans.includes('discussion')||ans.includes('collaborate')||ans.includes('team')) styleCounts['Collaborative']=(styleCounts['Collaborative']||0)+1;
+    else if(ans.includes('decision')||ans.includes('enforce')||ans.includes('strict')) styleCounts['Authoritative']=(styleCounts['Authoritative']||0)+1;
+    else styleCounts['Managerial']=(styleCounts['Managerial']||0)+1;
+  });
+
+  let topStyles = Object.entries(styleCounts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  resultGrid.innerHTML='';
+  topStyles.forEach(s=>{
+    let st = STYLE_META[s[0]]||{title:s[0],color:'#F0F0F0',desc:'','quote':s[0],'growth':''};
+    let card = document.createElement('div');
+    card.classList.add('result-card');
+    card.style.background=st.color;
+    card.innerHTML=`
+      <div class="result-title">${st.title}</div>
+      <div>${st.desc}</div>
+      <div class="quote">${st.growth}</div>
+    `;
+    resultGrid.appendChild(card);
+  });
+}
+
+retakeBtn.onclick=()=>{location.reload();}
+</script>
+</body>
+</html>
