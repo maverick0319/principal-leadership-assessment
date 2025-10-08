@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Special Education Self-Assessment</title>
+  <style>
+    body { margin:0; font-family:Arial, sans-serif; background:#f5f5f5; color:#333; padding:20px; display:flex; justify-content:center; }
+    .container { max-width:800px; width:100%; background:#fff; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); padding:20px; position:relative; }
+    h1 { text-align:center; margin:0; font-size:24px; color:#444; }
+    .byline { text-align:center; font-size:16px; color:#666; margin-top:4px; }
+    .meta { text-align:center; margin:10px 0; font-size:14px; color:#666; }
+    .scenario { margin-top:20px; font-size:16px; line-height:1.5; }
+    .choices { margin-top:15px; display:flex; flex-direction:column; gap:10px; }
+    button.choice { padding:12px; border:none; border-radius:8px; cursor:pointer; font-size:15px; }
+    button.choice:nth-child(1){background:#a8dadc;color:#fff;} button.choice:nth-child(2){background:#457b9d;color:#fff;} button.choice:nth-child(3){background:#e5989b;color:#fff;}
+    .controls { margin-top:20px; display:flex; justify-content:space-between; }
+    .progress-bar { width:100%; background:#eee; border-radius:5px; overflow:hidden; margin-top:10px; height:8px; }
+    .progress-bar-inner { height:100%; background:#2a9d8f; width:0%; transition:width 0.3s ease; }
+    .results { display:none; margin-top:20px; }
+    .pill { background:#eee; padding:6px 10px; border-radius:20px; margin:5px; display:inline-block; }
+    .final-profile { font-size:22px; font-weight:bold; text-align:center; margin:20px 0; color:#222; }
+    .profile-description { font-size:16px; text-align:center; margin:10px auto; max-width:600px; color:#444; line-height:1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Special Education Self-Assessment</h1>
+    <div class="byline">by 10Points</div>
+    <div class="meta">15 scenarios — no right or wrong answers. Navigate and explore your style.</div>
+    <div class="progress-bar"><div class="progress-bar-inner" id="progressBar"></div></div>
+    <div id="game">
+      <div class="scenario" id="scenarioText"></div>
+      <div class="choices" id="choices"></div>
+      <div class="controls">
+        <button id="prevBtn">← Previous</button>
+        <button id="restartBtn">Restart</button>
+        <div id="progressText"></div>
+      </div>
+    </div>
+    <div class="results" id="results">
+      <h3>Your Results</h3>
+      <div id="scorePills"></div>
+      <div id="finalProfile" class="final-profile"></div>
+      <div id="profileDescription" class="profile-description"></div>
+      <div id="decisionSummary"></div>
+      <button id="playAgainBtn">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const scenarios=[/* same 15 scenarios as before */
+      {id:1,text:"You walk into your classroom on a Monday morning. Ethan (ADHD) is spinning in his chair, Olivia (ASD) is fixated on a toy car, Mason (Dyslexia) looks anxious about reading.",choices:[{key:'A',text:'Give Ethan a 2-minute movement break.'},{key:'B',text:'Redirect Olivia using a visual schedule.'},{key:'C',text:'Sit beside Mason and reassure him with alternative reading tools.'}]},
+      {id:2,text:"As you help one student, two others begin arguing loudly. The class is losing focus.",choices:[{key:'A',text:'Pause the lesson and mediate the argument.'},{key:'B',text:'Use the pre-taught quiet signal.'},{key:'C',text:'Allow them space to cool down while keeping others engaged.'}]},
+      {id:3,text:"Your paraeducator calls in sick. You have limited hands today.",choices:[{key:'A',text:'Focus support on the most critical needs.'},{key:'B',text:'Reassign peer buddies.'},{key:'C',text:'Shorten activities to keep things manageable.'}]},
+      {id:4,text:"Ethan refuses to follow directions and is yelling.",choices:[{key:'A',text:'Remove Ethan from the group temporarily.'},{key:'B',text:'Offer him a calm corner and a choice board.'},{key:'C',text:'Continue lesson, ignoring until he cools.'}]},
+      {id:5,text:"The general education teacher asks if Mason can join her reading group despite dyslexia struggles.",choices:[{key:'A',text:'Say yes — inclusion builds confidence.'},{key:'B',text:'Suggest partial participation with accommodations.'},{key:'C',text:'Decline — not today.'}]},
+      {id:6,text:"Olivia's parent emails saying she comes home upset daily.",choices:[{key:'A',text:'Schedule a meeting right away.'},{key:'B',text:'Respond with reassurance and ask for details.'},{key:'C',text:'Track behaviors first, then reply with evidence.'}]},
+      {id:7,text:"You notice Ethan's meltdowns happen mostly before lunch.",choices:[{key:'A',text:'Add mid-morning sensory break.'},{key:'B',text:'Ask cafeteria to adjust food choices.'},{key:'C',text:'Collect two more days of data first.'}]},
+      {id:8,text:"Mason avoids group projects, saying 'they don't want me.'",choices:[{key:'A',text:'Pair him with empathetic peers.'},{key:'B',text:'Give him a structured group role.'},{key:'C',text:'Talk one-on-one about self-confidence.'}]},
+      {id:9,text:"Your principal asks what you need most.",choices:[{key:'A',text:'More para support.'},{key:'B',text:'Updated assistive technology.'},{key:'C',text:'PD for general ed staff.'}]},
+      {id:10,text:"A district supervisor walks in unannounced. The room is noisy but students are engaged.",choices:[{key:'A',text:'Keep teaching, explain later.'},{key:'B',text:'Pause the lesson and restore order.'},{key:'C',text:'Show visuals and approach.'}]},
+      {id:11,text:"An IEP meeting runs long and the general ed teacher seems defensive.",choices:[{key:'A',text:'Focus on common goals.'},{key:'B',text:'Use data gently.'},{key:'C',text:'Defer conflict to follow-up.'}]},
+      {id:12,text:"You want to try a new co-teaching model. Risk: it may confuse students at first.",choices:[{key:'A',text:'Try it anyway — innovation matters.'},{key:'B',text:'Pilot with a small group first.'},{key:'C',text:'Stick with proven methods.'}]},
+      {id:13,text:"A parent asks you to 'go easy' on grading.",choices:[{key:'A',text:'Hold expectations steady.'},{key:'B',text:'Adjust grading but document it.'},{key:'C',text:'Involve admin to mediate.'}]},
+      {id:14,text:"A fire drill happens during Olivia's meltdown.",choices:[{key:'A',text:'Assign a peer buddy.'},{key:'B',text:'Carry emergency visuals.'},{key:'C',text:'Ask admin for backup.'}]},
+      {id:15,text:"Looking back, which principle guided you most?",choices:[{key:'A',text:'Equity — giving each student what they need.'},{key:'B',text:'Efficiency — maximizing limited resources.'},{key:'C',text:'Empowerment — helping students own growth.'}]}
+    ];
+
+    const categoryMap={A:'Equity',B:'Efficiency',C:'Empowerment'};
+    let index=0; let path=[]; let scores={Equity:0,Efficiency:0,Empowerment:0};
+
+    const profileDescriptions={
+      "Empathetic Equity-Focused Educator":"You consistently show deep empathy and a commitment to fairness. Your choices reveal a strong desire to meet each student where they are, ensuring no one is left behind. You believe in adjusting the environment and resources so that every learner has an equal chance to succeed.",
+      "Strategic Efficiency-Focused Planner":"Your results highlight your ability to think strategically and manage resources wisely. You prioritize structure, planning, and maximizing time and tools available. Your style reflects strong organizational skills and a focus on sustainable solutions.",
+      "Visionary Empowerment-Focused Leader":"You believe in cultivating independence, resilience, and long-term growth for your students. Your style shows that you trust learners to rise to challenges, and you focus on building their confidence and ownership of their journey.",
+      "Balanced Educator":"Your results reveal a well-rounded approach, balancing empathy, efficiency, and empowerment. You adapt fluidly to situations, showing flexibility and a holistic perspective on supporting learners."
+    };
+
+    function render(){
+      if(index>=scenarios.length){showResults();return;}
+      document.getElementById('game').style.display='block';
+      document.getElementById('results').style.display='none';
+      const s=scenarios[index];
+      document.getElementById('scenarioText').innerHTML=`<strong>Level ${s.id}</strong><br>${s.text}`;
+      const c=document.getElementById('choices'); c.innerHTML='';
+      s.choices.forEach(ch=>{
+        const btn=document.createElement('button');
+        btn.className='choice';
+        btn.textContent=`${ch.key}) ${ch.text}`;
+        btn.onclick=()=>choose(ch.key);
+        c.appendChild(btn);
+      });
+      document.getElementById('progressText').textContent=`${index+1}/${scenarios.length}`;
+      document.getElementById('progressBar').style.width=((index+1)/scenarios.length*100)+'%';
+    }
+
+    function choose(k){
+      path.push({q:scenarios[index].id,choice:k});
+      scores[categoryMap[k]]++;
+      index++;
+      render();
+    }
+
+    function showResults(){
+      document.getElementById('game').style.display='none';
+      document.getElementById('results').style.display='block';
+      const pills=document.getElementById('scorePills'); pills.innerHTML='';
+      for(let k in scores){const d=document.createElement('div');d.className='pill';d.textContent=`${k}: ${scores[k]}`;pills.appendChild(d);} 
+
+      // Determine personality profile
+      let profile="Balanced Educator";
+      const maxScore=Math.max(scores.Equity,scores.Efficiency,scores.Empowerment);
+      if(maxScore===scores.Equity) profile="Empathetic Equity-Focused Educator";
+      else if(maxScore===scores.Efficiency) profile="Strategic Efficiency-Focused Planner";
+      else if(maxScore===scores.Empowerment) profile="Visionary Empowerment-Focused Leader";
+
+      document.getElementById('finalProfile').innerHTML=`<div><strong>Personality Type:</strong><br>${profile}</div>`;
+      document.getElementById('profileDescription').innerText=profileDescriptions[profile];
+
+      // Flatline counselor-style decision summary
+      let summaryText = "Your decisions across different classroom situations show a consistent way of approaching challenges. Rather than focusing on isolated choices, your overall pattern reflects your instincts, values, and teaching philosophy. The way you responded under pressure, balanced student needs, and applied strategies has given insight into your mindset as an educator. This summary emphasizes your ability to remain aligned with your principles while adapting to varying circumstances.";
+
+      document.getElementById('decisionSummary').innerHTML = '<h4>Your Decision Summary</h4><p>'+summaryText+'</p>';
+
+      document.getElementById('progressBar').style.width='100%';
+    }
+
+    document.getElementById('prevBtn').onclick=()=>{if(index>0){index--;path.pop();render();}};
+    document.getElementById('restartBtn').onclick=()=>{reset();};
+    document.getElementById('playAgainBtn').onclick=()=>{reset();};
+    function reset(){index=0;path=[];scores={Equity:0,Efficiency:0,Empowerment:0};render();}
+
+    render();
+  </script>
+</body>
+</html>
